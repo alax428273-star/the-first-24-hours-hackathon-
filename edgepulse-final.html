@@ -1,0 +1,2761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>alax428273-star's Project — EDGEPULSE Predictive Maintenance Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #111614;
+      --bg-sidebar: #141b18;
+      --bg-surface: #18201d;
+      --bg-surface-alt: #1d2723;
+      --bg-input: #101513;
+
+      --border-thin: #2a3631;
+      --border-strong: #394842;
+
+      --text-primary: #e4eae6;
+      --text-secondary: #a4b2aa;
+      --text-muted: #73827a;
+
+      --sage: #6a9978;
+      --sage-bg: rgba(106, 153, 120, 0.14);
+      --sage-border: #4e775a;
+
+      --amber: #c79344;
+      --amber-bg: rgba(199, 147, 68, 0.14);
+      --amber-border: #966d2e;
+
+      --brick: #b84a45;
+      --brick-bg: rgba(184, 74, 69, 0.16);
+      --brick-border: #8c3632;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 296px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-thin);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 16px;
+    }
+
+    @media (min-width: 1121px) {
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+      }
+    }
+
+    .brand-block {
+      border-bottom: 1px solid var(--border-thin);
+      padding-bottom: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav-section-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border: 1px solid var(--border-thin);
+      border-radius: 2px;
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.is-active {
+      background-color: var(--sage-bg);
+      border-color: var(--sage-border);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-step {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .nav-btn.is-active .nav-step {
+      color: var(--sage);
+    }
+
+    .system1-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-thin);
+      border-radius: 2px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .panel-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-thin);
+      padding-bottom: 8px;
+    }
+
+    .panel-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .panel-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .vm-state-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 2px;
+      border: 1px solid var(--sage-border);
+      background-color: var(--sage-bg);
+      color: var(--sage);
+      white-space: nowrap;
+    }
+
+    .vm-state-badge.is-warning {
+      border-color: var(--amber-border);
+      background-color: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .vm-state-badge.is-critical,
+    .vm-state-badge.is-stopped {
+      border-color: var(--brick-border);
+      background-color: var(--brick-bg);
+      color: var(--brick);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .machine-btn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .machine-btn {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border-thin);
+      border-radius: 2px;
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .machine-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .machine-btn.is-active {
+      border-color: var(--sage-border);
+      background-color: var(--sage-bg);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .machine-btn-code {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .machine-btn.is-active .machine-btn-code {
+      color: var(--sage);
+    }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--sage);
+      cursor: pointer;
+    }
+
+    .range-input.is-warning {
+      accent-color: var(--amber);
+    }
+
+    .range-input.is-critical {
+      accent-color: var(--brick);
+    }
+
+    .intensity-scale-marks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 2px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--text-secondary);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      border-color: var(--sage-border);
+      background-color: var(--sage-bg);
+      color: var(--sage);
+    }
+
+    .btn-critical {
+      border-color: var(--brick-border);
+      background-color: var(--brick-bg);
+      color: var(--brick);
+    }
+
+    .software-stop-note {
+      display: none;
+      padding: 8px;
+      border: 1px solid var(--brick-border);
+      background-color: var(--brick-bg);
+      color: var(--brick);
+      font-size: 0.72rem;
+      border-radius: 2px;
+    }
+
+    .software-stop-note.is-visible {
+      display: block;
+    }
+
+    .sidebar-foot-note {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-thin);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .main-workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .top-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 20px;
+      background-color: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-thin);
+    }
+
+    .top-bar-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .top-bar-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .top-bar-meta {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .top-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stream-pill {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      padding: 4px 8px;
+      border: 1px solid var(--border-thin);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: 2px;
+    }
+
+    .machine-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 20px;
+      background-color: var(--bg-surface-alt);
+      border-bottom: 1px solid var(--border-thin);
+    }
+
+    .machine-banner-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .machine-banner-baselines {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 9px 20px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-thin);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .filter-btn {
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid var(--border-thin);
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .filter-btn.is-active {
+      border-color: var(--sage-border);
+      background-color: var(--sage-bg);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .content-body {
+      padding: 16px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .module-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .module-section.is-hidden-view {
+      display: none;
+    }
+
+    .kpi-quad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-quad-grid.is-single-param {
+      grid-template-columns: minmax(0, 420px);
+    }
+
+    .kpi-pair-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-thin);
+      border-radius: 2px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-card.is-hidden-param {
+      display: none;
+    }
+
+    .kpi-card.is-warning {
+      border-color: var(--amber-border);
+    }
+
+    .kpi-card.is-critical {
+      border-color: var(--brick-border);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+    }
+
+    .status-chip {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 2px;
+      text-transform: uppercase;
+      border: 1px solid var(--sage-border);
+      background-color: var(--sage-bg);
+      color: var(--sage);
+      white-space: nowrap;
+    }
+
+    .status-chip.is-warning {
+      border-color: var(--amber-border);
+      background-color: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .status-chip.is-critical {
+      border-color: var(--brick-border);
+      background-color: var(--brick-bg);
+      color: var(--brick);
+    }
+
+    .bands-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+    }
+
+    .band-tag {
+      padding: 2px 6px;
+      border: 1px solid var(--border-thin);
+      border-radius: 2px;
+      color: var(--text-secondary);
+      background-color: var(--bg-input);
+    }
+
+    .band-tag.is-active-normal {
+      border-color: var(--sage-border);
+      background-color: var(--sage-bg);
+      color: var(--sage);
+    }
+
+    .band-tag.is-active-warning {
+      border-color: var(--amber-border);
+      background-color: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .band-tag.is-active-critical {
+      border-color: var(--brick-border);
+      background-color: var(--brick-bg);
+      color: var(--brick);
+    }
+
+    .killer-switch-banner {
+      display: none;
+      padding: 12px 14px;
+      border: 1px solid var(--brick-border);
+      background-color: var(--brick-bg);
+      border-radius: 2px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .killer-switch-banner.is-visible {
+      display: flex;
+    }
+
+    .killer-switch-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .killer-switch-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--brick);
+    }
+
+    .killer-switch-desc {
+      font-size: 0.76rem;
+      color: var(--text-primary);
+    }
+
+    .killer-switch-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
+      gap: 12px;
+    }
+
+    .equal-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-thin);
+      border-radius: 2px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-thin);
+      padding-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .plain-explanation {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-thin);
+      border-radius: 2px;
+      padding: 9px 10px;
+    }
+
+    .sp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sp-cell {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-thin);
+      border-radius: 2px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sp-label {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .sp-value {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+    }
+
+    .diag-summary-line {
+      font-size: 0.81rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      padding: 7px 10px;
+      border-left: 3px solid var(--sage);
+      background-color: var(--bg-input);
+    }
+
+    .diag-summary-line.is-warning {
+      border-left-color: var(--amber);
+    }
+
+    .diag-summary-line.is-critical {
+      border-left-color: var(--brick);
+    }
+
+    .diag-block {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .diag-heading {
+      font-size: 0.71rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .point-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-left: 2px;
+    }
+
+    .point-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .point-marker {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 2px;
+      border: 1px solid var(--sage-border);
+      background-color: var(--sage-bg);
+      color: var(--sage);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .point-marker.is-warning {
+      border-color: var(--amber-border);
+      background-color: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .point-marker.is-critical {
+      border-color: var(--brick-border);
+      background-color: var(--brick-bg);
+      color: var(--brick);
+    }
+
+    .disclaimer-box {
+      margin-top: auto;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border-thin);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 265px;
+      width: 100%;
+    }
+
+    .donut-box {
+      position: relative;
+      height: 235px;
+      width: 100%;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .ranked-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .ranked-table th,
+    .ranked-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-thin);
+    }
+
+    .ranked-table th {
+      font-size: 0.69rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background-color: var(--bg-input);
+    }
+
+    .ranked-table tbody tr.is-hidden-row {
+      display: none;
+    }
+
+    .alerts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .alert-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-thin);
+      background-color: var(--bg-input);
+      border-radius: 2px;
+      font-size: 0.77rem;
+    }
+
+    .alert-item.is-warning {
+      border-left: 3px solid var(--amber);
+    }
+
+    .alert-item.is-critical {
+      border-left: 3px solid var(--brick);
+    }
+
+    .alert-item.is-normal {
+      border-left: 3px solid var(--sage);
+    }
+
+    .alert-msg {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .alert-meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .architecture-footer {
+      border-top: 1px solid var(--border-thin);
+      padding: 10px 20px 16px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 1120px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border-thin);
+      }
+      .kpi-quad-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .sp-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .two-col-grid,
+      .equal-col-grid,
+      .kpi-pair-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-quad-grid,
+      .sp-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brand-title">EDGEPULSE</div>
+        <div class="brand-sub">alax428273-star's Project · PS 4.1</div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard Navigation">
+        <div class="nav-section-label">Dashboard Views</div>
+        <button type="button" class="nav-btn is-active" data-view="all">
+          <span>Full Platform Overview</span>
+          <span class="nav-step">ALL</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="monitoring">
+          <span>01–02 Equipment Monitoring</span>
+          <span class="nav-step">LIVE</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="anomaly">
+          <span>03–04 Anomaly &amp; Health</span>
+          <span class="nav-step">ML</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="diagnosis">
+          <span>05–06 Diagnosis &amp; Assistant</span>
+          <span class="nav-step">AI</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="dashboard">
+          <span>07 Charts &amp; Alerts</span>
+          <span class="nav-step">VIZ</span>
+        </button>
+      </nav>
+
+      <section class="system1-panel" aria-label="System 1: Virtual Machine">
+        <div class="panel-header-row">
+          <div>
+            <div class="panel-tag">System 1</div>
+            <h2 class="panel-title">Virtual Machine</h2>
+          </div>
+          <span class="vm-state-badge" id="vmStateBadge">NORMAL</span>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Select Machine Page</span>
+          <div class="machine-btn-list" id="machineBtnList">
+            <button type="button" class="machine-btn is-active" data-machine="EM001">
+              <span>Electric Motor</span>
+              <span class="machine-btn-code">EM001</span>
+            </button>
+            <button type="button" class="machine-btn" data-machine="WP002">
+              <span>Centrifugal Water Pump</span>
+              <span class="machine-btn-code">WP002</span>
+            </button>
+            <button type="button" class="machine-btn" data-machine="AC003">
+              <span>Air Compressor</span>
+              <span class="machine-btn-code">AC003</span>
+            </button>
+            <button type="button" class="machine-btn" data-machine="CB004">
+              <span>Conveyor Belt System</span>
+              <span class="machine-btn-code">CB004</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="intensitySlider">
+            <span>Intensity / Frequency</span>
+            <span class="mono" id="intensityValueLabel">1.0x (0%)</span>
+          </label>
+          <input
+            class="range-input"
+            id="intensitySlider"
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            value="0"
+          />
+          <div class="intensity-scale-marks">
+            <span>0% (1x)</span>
+            <span>50% (Warn)</span>
+            <span>100% (10x Crit)</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <button type="button" class="btn" id="resetVmBtn">
+            Reset to Default
+          </button>
+        </div>
+
+        <div class="software-stop-note" id="vmStopNotice">
+          Software stop active in the simulation. Sensor values are halted at zero load until reset.
+        </div>
+      </section>
+
+      <div class="sidebar-foot-note">
+        Simulated telemetry source only. No physical sensors, microcontrollers, or industrial hardware are connected.
+      </div>
+    </aside>
+
+    <div class="main-workspace">
+      <header class="top-action-bar">
+        <div class="top-bar-left">
+          <div class="top-bar-title">System 2 — Analysis Platform</div>
+          <div class="top-bar-meta">
+            Sensor data analysis · Signal processing · AI-based anomaly detection · Predictive maintenance · AI-assisted fault diagnosis · Data visualisation
+          </div>
+        </div>
+        <div class="top-bar-actions">
+          <span class="stream-pill" id="streamStatusPill">SUPABASE: fsukafmlgzoeqntgslun · SIM (1.2s)</span>
+          <button type="button" class="btn btn-primary" id="downloadPdfBtn">
+            Download Diagnostic Report (PDF)
+          </button>
+        </div>
+      </header>
+
+      <div class="machine-banner">
+        <div class="machine-banner-title" id="machineBannerTitle">
+          Machine Page: Electric Motor — Model EM001
+        </div>
+        <div class="machine-banner-baselines" id="machineBannerBaselines">
+          Normal Baseline: 415 V | 18.5 A | 1.8 mm/s | 62 °C
+        </div>
+      </div>
+
+      <div class="filter-row" aria-label="Parameter Filter Controls">
+        <div class="filter-group" id="paramFilterGroup">
+          <span class="filter-label">Filter View:</span>
+          <button type="button" class="filter-btn is-active" data-param-filter="all">All Parameters</button>
+          <button type="button" class="filter-btn" data-param-filter="voltage">Voltage (V)</button>
+          <button type="button" class="filter-btn" data-param-filter="current">Current (A)</button>
+          <button type="button" class="filter-btn" data-param-filter="vibration">Vibration (mm/s)</button>
+          <button type="button" class="filter-btn" data-param-filter="temperature">Temperature (°C)</button>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Supabase Sync:</span>
+          <span class="mono" style="font-size: 0.72rem; color: var(--text-secondary);" id="supabaseSyncBadge">Ready (fsukafmlgzoeqntgslun)</span>
+          <span class="filter-label" style="margin-left:8px;">Autoencoder:</span>
+          <span class="mono" style="font-size: 0.72rem; color: var(--text-secondary);" id="aeStatusBadge">Training...</span>
+        </div>
+      </div>
+
+      <main class="content-body">
+        <section class="module-section" id="sec-monitoring" data-module="monitoring" aria-label="Equipment Monitoring">
+          <div class="kpi-quad-grid" id="kpiQuadGrid">
+            <article class="kpi-card" id="kpi-voltage">
+              <div class="kpi-top">
+                <span>VOLTAGE</span>
+                <span class="status-chip" id="chip-voltage">NORMAL</span>
+              </div>
+              <div class="kpi-val" id="val-voltage">415.0 V</div>
+              <div class="kpi-sub" id="sub-voltage">Normal: 415 V · EMA: 415.0 V</div>
+            </article>
+
+            <article class="kpi-card" id="kpi-current">
+              <div class="kpi-top">
+                <span>CURRENT</span>
+                <span class="status-chip" id="chip-current">NORMAL</span>
+              </div>
+              <div class="kpi-val" id="val-current">18.5 A</div>
+              <div class="kpi-sub" id="sub-current">Normal: 18.5 A · EMA: 18.5 A</div>
+            </article>
+
+            <article class="kpi-card" id="kpi-vibration">
+              <div class="kpi-top">
+                <span>VIBRATION</span>
+                <span class="status-chip" id="chip-vibration">NORMAL</span>
+              </div>
+              <div class="kpi-val" id="val-vibration">1.80 mm/s</div>
+              <div class="kpi-sub" id="sub-vibration">Normal: 1.8 mm/s · EMA: 1.80 mm/s</div>
+            </article>
+
+            <article class="kpi-card" id="kpi-temperature">
+              <div class="kpi-top">
+                <span>TEMPERATURE</span>
+                <span class="status-chip" id="chip-temperature">NORMAL</span>
+              </div>
+              <div class="kpi-val" id="val-temperature">62.0 °C</div>
+              <div class="kpi-sub" id="sub-temperature">Normal: 62 °C · EMA: 62.0 °C</div>
+            </article>
+          </div>
+        </section>
+
+        <section class="module-section" id="sec-anomaly" data-module="anomaly" aria-label="Anomaly Detection and Equipment Health">
+          <div class="kpi-pair-row">
+            <article class="kpi-card" id="kpi-health-card">
+              <div class="kpi-top">
+                <span>04 EQUIPMENT HEALTH INDEX</span>
+                <span class="status-chip" id="healthLevelChip">NORMAL</span>
+              </div>
+              <div class="kpi-val" id="healthIndexVal">98%</div>
+              <div class="kpi-sub" id="healthRiskSummary">Estimated Failure Risk: 2% · Drivers: None</div>
+              <div class="bands-legend" aria-label="Health Status Bands">
+                <span class="band-tag is-active-normal" id="band-normal">Normal: 80–100%</span>
+                <span class="band-tag" id="band-warning">Warning: 61–79%</span>
+                <span class="band-tag" id="band-critical">Critical: 0–60%</span>
+              </div>
+            </article>
+
+            <article class="kpi-card" id="kpi-ae-card">
+              <div class="kpi-top">
+                <span>03 AI-BASED ANOMALY DETECTION (AUTOENCODER)</span>
+                <span class="status-chip" id="aeVerdictChip">NORMAL PATTERN</span>
+              </div>
+              <div class="kpi-val" id="aeMseVal">0.042 MSE</div>
+              <div class="kpi-sub" id="aeThresholdSub">Normal baseline MSE: 0.080 · Anomaly cutoff: 0.550</div>
+              <div class="kpi-sub" id="spSummaryLine">Signal Processing — Vib σ: 0.06 mm/s · Dominant Freq: 0.21 Hz</div>
+            </article>
+          </div>
+
+          <div class="killer-switch-banner" id="killerSwitchBanner" role="region" aria-label="Emergency Software Killer Switch">
+            <div class="killer-switch-info">
+              <div class="killer-switch-title">
+                CRITICAL HEALTH ALERT (&le; 60%) — OPERATOR-CONFIRMED KILLER SWITCH AVAILABLE
+              </div>
+              <div class="killer-switch-desc">
+                Health index has fallen into the Critical band. This switch never triggers automatically; confirm below to execute a software stop in the simulation (System 1).
+              </div>
+            </div>
+            <div class="killer-switch-actions">
+              <button type="button" class="btn btn-critical" id="killerArmBtn">
+                Initiate Software Stop
+              </button>
+              <button type="button" class="btn btn-critical" id="killerConfirmBtn" style="display: none;">
+                Confirm Software Stop in Simulation
+              </button>
+              <button type="button" class="btn" id="killerCancelBtn" style="display: none;">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Signal Processing &amp; Autoencoder Method</h3>
+                <div class="card-subtitle">Filtering, statistical analysis, frequency-domain analysis, and ML reconstruction</div>
+              </div>
+            </div>
+            <p class="plain-explanation">
+              The autoencoder is trained in your browser on simulated normal operating data only. Readings matching normal patterns are reconstructed with low error; anomalies are readings the autoencoder reconstructs poorly, raising reconstruction error (MSE).
+            </p>
+            <div class="sp-grid">
+              <div class="sp-cell">
+                <span class="sp-label">EMA Filter (V / A)</span>
+                <span class="sp-value" id="spFilterVA">415.0 V / 18.5 A</span>
+              </div>
+              <div class="sp-cell">
+                <span class="sp-label">EMA Filter (Vib / Temp)</span>
+                <span class="sp-value" id="spFilterVT">1.80 mm/s / 62.0 °C</span>
+              </div>
+              <div class="sp-cell">
+                <span class="sp-label">Rolling Std Dev (σ)</span>
+                <span class="sp-value" id="spStdDev">0.06 mm/s · 0.25 A</span>
+              </div>
+              <div class="sp-cell">
+                <span class="sp-label">Freq-Domain Peak</span>
+                <span class="sp-value" id="spFreqPeak">0.21 Hz (DFT)</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="module-section" id="sec-diagnosis" data-module="diagnosis" aria-label="AI Diagnosis and Maintenance Assistant">
+          <div class="equal-col-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">05 AI-Assisted Fault Diagnosis</h3>
+                  <div class="card-subtitle">Point-by-point anomaly findings and probable causes</div>
+                </div>
+                <span class="status-chip" id="diagStatusChip">NORMAL</span>
+              </div>
+
+              <div class="diag-summary-line" id="diagHeadline">
+                All four sensor streams are operating cleanly within normal limits.
+              </div>
+
+              <div class="diag-block">
+                <div class="diag-heading">Breached Limits &amp; Detected Anomalies</div>
+                <ul class="point-list" id="diagBreachesList"></ul>
+              </div>
+
+              <div class="diag-block">
+                <div class="diag-heading">Probable Causes</div>
+                <ul class="point-list" id="diagCausesList"></ul>
+              </div>
+
+              <div class="disclaimer-box">
+                AI-assisted diagnostic insights and failure risk estimates are generated from statistical sensor deviations and are intended as decision-support recommendations, not guaranteed engineering conclusions.
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">06 Maintenance Assistant</h3>
+                  <div class="card-subtitle">Actionable steps tailored to current machine state</div>
+                </div>
+                <span class="mono" style="font-size: 0.72rem; color: var(--text-muted);" id="maintMachineTag">EM001</span>
+              </div>
+
+              <div class="diag-summary-line" id="maintHeadline">
+                Routine preventive monitoring active — no immediate intervention required.
+              </div>
+
+              <div class="diag-block">
+                <div class="diag-heading">Corrective Action Points</div>
+                <ul class="point-list" id="maintActionsList"></ul>
+              </div>
+
+              <div class="diag-block">
+                <div class="diag-heading">Maintenance Schedule Recommendations</div>
+                <ul class="point-list" id="maintScheduleList"></ul>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="module-section" id="sec-dashboard" data-module="dashboard" aria-label="Data Visualisation and Alerts">
+          <div class="two-col-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">07 Historical Readings Trend</h3>
+                  <div class="card-subtitle" id="trendSubtitle">All 4 channels moving together (% of fault excursion across 50-sample history)</div>
+                </div>
+                <span class="mono" style="font-size: 0.72rem; color: var(--text-muted);" id="historyCountLabel">History: 0 / 50 pts</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="trendChartCanvas"></canvas>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">10-Second Parameter Share (Pie)</h3>
+                  <div class="card-subtitle" id="pieUpdateMeta">Refreshes every 10s · Next in 10s</div>
+                </div>
+              </div>
+              <div class="donut-box">
+                <canvas id="donutChartCanvas"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <div class="equal-col-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Ranked Parameter Deviation Table</h3>
+                  <div class="card-subtitle">Sorted by autoencoder reconstruction error impact</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="ranked-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Parameter</th>
+                      <th>Live Reading</th>
+                      <th>Normal Baseline</th>
+                      <th>Deviation</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rankedTableBody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Operational Alerts List</h3>
+                  <div class="card-subtitle">Live warning, critical, and simulation state events</div>
+                </div>
+                <span class="mono" style="font-size: 0.72rem; color: var(--text-muted);" id="alertsCountLabel">0 alerts</span>
+              </div>
+              <div class="alerts-list" id="alertsListContainer"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="architecture-footer">
+        <span>Data Input Layer: Decoupled single interface reading System 1 simulated stream (real physical sensor integration planned as future work).</span>
+        <span>alax428273-star's Project · Ref: fsukafmlgzoeqntgslun · EDGEPULSE</span>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+
+      const SUPABASE_CONFIG = {
+        projectRef: "fsukafmlgzoeqntgslun",
+        projectName: "alax428273-star's Project",
+        url: "https://fsukafmlgzoeqntgslun.supabase.co",
+        // Add your Supabase anon/publishable key below when enabling live cloud sync:
+        anonKey: ""
+      };
+
+      const SupabaseSync = {
+        enabled: false,
+        lastStatus: "Local Mode (No Anon Key Set)",
+        init() {
+          this.enabled = Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey && SUPABASE_CONFIG.anonKey.trim().length > 10);
+          this.lastStatus = this.enabled ? "Connected" : "Local Ready (Add Anon Key)";
+          const el = document.getElementById("supabaseSyncBadge");
+          if (el) {
+            el.textContent = `${SUPABASE_CONFIG.projectRef} · ${this.enabled ? "Live DB" : "Local Ready"}`;
+          }
+        },
+        async persistStep(evalResult, sp) {
+          if (!this.enabled) return;
+          const headers = {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_CONFIG.anonKey,
+            "Authorization": `Bearer ${SUPABASE_CONFIG.anonKey}`,
+            "Prefer": "return=representation"
+          };
+          try {
+            const telemetryPayload = {
+              machine_id: evalResult.frame.machineId,
+              recorded_at: evalResult.frame.timestamp.toISOString(),
+              source_type: "simulated",
+              intensity_pct: vmState.intensityPct,
+              frequency_mult: Number(getFrequencyMultiplier(vmState.intensityPct).toFixed(2)),
+              software_stopped: Boolean(evalResult.frame.stopped),
+              voltage: evalResult.frame.voltage,
+              current: evalResult.frame.current,
+              vibration: evalResult.frame.vibration,
+              temperature: evalResult.frame.temperature,
+              ema_voltage: Number(sp.ema.voltage.toFixed(2)),
+              ema_current: Number(sp.ema.current.toFixed(2)),
+              ema_vibration: Number(sp.ema.vibration.toFixed(3)),
+              ema_temperature: Number(sp.ema.temperature.toFixed(2)),
+              vib_std_dev: Number(sp.vibStd.toFixed(4)),
+              cur_std_dev: Number(sp.curStd.toFixed(4)),
+              dominant_freq_hz: Number(sp.dominantFreqHz.toFixed(3))
+            };
+
+            const telRes = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/telemetry_readings`, {
+              method: "POST",
+              headers,
+              body: JSON.stringify(telemetryPayload)
+            });
+            const telRows = telRes.ok ? await telRes.json() : [];
+            const telemetryId = Array.isArray(telRows) && telRows[0] ? telRows[0].id : null;
+
+            const ae = analysisState.models[evalResult.frame.machineId];
+            const shareMap = { voltage: 25, current: 25, vibration: 25, temperature: 25 };
+            evalResult.contributions.forEach((c) => { shareMap[c.key] = c.errShare; });
+
+            const evalPayload = {
+              machine_id: evalResult.frame.machineId,
+              telemetry_id: telemetryId,
+              evaluated_at: new Date().toISOString(),
+              ae_mse: Number(evalResult.aeScore.mse.toFixed(5)),
+              ae_normal_mean: Number(ae.normalMseMean.toFixed(5)),
+              ae_anomaly_cutoff: Number(ae.anomalyCutoff.toFixed(5)),
+              anomaly_detected: Boolean(evalResult.anomalyDetected),
+              err_share_voltage: shareMap.voltage,
+              err_share_current: shareMap.current,
+              err_share_vibration: shareMap.vibration,
+              err_share_temperature: shareMap.temperature,
+              health_index: evalResult.healthIndex,
+              health_band: evalResult.band,
+              failure_risk_pct: evalResult.failureRisk,
+              primary_driver: evalResult.contributions[0] ? evalResult.contributions[0].label : null
+            };
+
+            await fetch(`${SUPABASE_CONFIG.url}/rest/v1/health_evaluations`, {
+              method: "POST",
+              headers: { ...headers, "Prefer": "return=minimal" },
+              body: JSON.stringify(evalPayload)
+            });
+
+            this.lastStatus = "Synced";
+            const badge = document.getElementById("supabaseSyncBadge");
+            if (badge) badge.textContent = `${SUPABASE_CONFIG.projectRef} · Synced`;
+          } catch (_) {
+            this.lastStatus = "Offline/Fallback";
+          }
+        }
+      };
+
+      const MACHINE_CATALOG = {
+        EM001: {
+          id: "EM001",
+          name: "Electric Motor",
+          normal: { voltage: 415, current: 18.5, vibration: 1.8, temperature: 62 },
+          fault: { voltage: 368, current: 34.8, vibration: 8.9, temperature: 104 },
+          scale: { voltage: 5.88, current: 2.04, vibration: 0.89, temperature: 5.25 },
+          noise: { voltage: 3.4, current: 1.15, vibration: 0.36, temperature: 2.1 },
+          faultLabels: ["Under-voltage drop", "Rotor bearing wear", "Thermal overload"],
+          warningCauses: [
+            "Moderate line voltage sag reducing stator voltage margin.",
+            "Early rotor bearing roughness elevating vibration and motor draw.",
+            "Rising winding temperature from elevated continuous load."
+          ],
+          probableCauses: [
+            "Supply voltage sag (toward 368 V vs 415 V nominal) increasing stator current draw.",
+            "Degraded rotor bearing raceways producing severe mechanical vibration (toward 8.9 mm/s).",
+            "Sustained over-current (toward 34.8 A) driving winding temperature into thermal overload (104 °C)."
+          ],
+          warningActions: [
+            "Monitor upstream 3-phase feeder stability and log voltage drop trends.",
+            "Schedule preventive bearing inspection and check cooling fan intake clearance."
+          ],
+          correctiveActions: [
+            "Inspect 3-phase upstream supply feeder and transformer taps for under-voltage condition.",
+            "Perform immediate rotor bearing vibration spectrum check and bearing replacement.",
+            "Clear stator cooling vents and test thermal overload relay trip calibration."
+          ],
+          preventiveSchedule: [
+            "Run quarterly ultrasonic bearing lubrication and shaft alignment checks.",
+            "Log winding insulation resistance (megger test) during scheduled downtime."
+          ]
+        },
+        WP002: {
+          id: "WP002",
+          name: "Centrifugal Water Pump",
+          normal: { voltage: 415, current: 24.0, vibration: 2.3, temperature: 58 },
+          fault: { voltage: 372, current: 42.5, vibration: 9.6, temperature: 98 },
+          scale: { voltage: 5.38, current: 2.31, vibration: 0.91, temperature: 5.0 },
+          noise: { voltage: 3.2, current: 1.25, vibration: 0.38, temperature: 2.0 },
+          faultLabels: ["Impeller cavitation", "Excessive vibration", "High motor current"],
+          warningCauses: [
+            "Partial suction restriction causing early cavitation turbulence.",
+            "Elevated pump shaft vibration increasing motor load current.",
+            "Casing temperature rising above optimal hydraulic operating band."
+          ],
+          probableCauses: [
+            "Low suction head or obstructed intake causing impeller cavitation (toward 9.6 mm/s).",
+            "Mechanical seal or impeller imbalance loading drive motor (toward 42.5 A).",
+            "Under-voltage (toward 372 V) compounding copper losses and casing heat (toward 98 °C)."
+          ],
+          warningActions: [
+            "Inspect suction strainer differential pressure and check intake valve opening.",
+            "Verify pump-to-motor coupling alignment during next inspection shift."
+          ],
+          correctiveActions: [
+            "Clear suction strainer and verify NPSH margin to eliminate impeller cavitation.",
+            "Inspect impeller vanes for erosion or debris and rebalance coupling assembly.",
+            "Check motor starter contacts under load and verify supply voltage stability."
+          ],
+          preventiveSchedule: [
+            "Log suction/discharge differential pressure weekly against pump curve.",
+            "Inspect mechanical seal flush lines and bearing housing temperatures every 250 hours."
+          ]
+        },
+        AC003: {
+          id: "AC003",
+          name: "Air Compressor",
+          normal: { voltage: 415, current: 32.0, vibration: 3.1, temperature: 74 },
+          fault: { voltage: 458, current: 56.0, vibration: 11.4, temperature: 118 },
+          scale: { voltage: 5.38, current: 3.0, vibration: 1.04, temperature: 5.5 },
+          noise: { voltage: 3.2, current: 1.5, vibration: 0.44, temperature: 2.3 },
+          faultLabels: ["Over-voltage spike", "Discharge valve failure", "Severe overheating"],
+          warningCauses: [
+            "Line voltage trending upward toward over-voltage threshold.",
+            "Discharge valve flutter increasing cyclic vibration and compressor current.",
+            "Intercooler efficiency drop raising discharge gas temperature."
+          ],
+          probableCauses: [
+            "Line over-voltage spike (toward 458 V) saturating motor core and raising current (toward 56.0 A).",
+            "Stuck or leaking discharge reed/plate valve causing pressure oscillation (toward 11.4 mm/s).",
+            "Compression re-breathing and poor heat rejection pushing temperature toward 118 °C."
+          ],
+          warningActions: [
+            "Check supply voltage regulator logs and clean intercooler external fins.",
+            "Inspect discharge valve sound signature and verify compressor oil level."
+          ],
+          correctiveActions: [
+            "Isolate over-voltage supply condition and verify surge protection hardware.",
+            "Depressurize air receiver and inspect/replace discharge valve plate and springs.",
+            "Flush oil/air aftercooler core and replace degraded compressor lubricant."
+          ],
+          preventiveSchedule: [
+            "Drain moisture traps daily and monitor intake filter differential indicator.",
+            "Perform scheduled valve plate carbon cleaning every 1,000 operating hours."
+          ]
+        },
+        CB004: {
+          id: "CB004",
+          name: "Conveyor Belt System",
+          normal: { voltage: 415, current: 14.2, vibration: 1.5, temperature: 54 },
+          fault: { voltage: 360, current: 29.4, vibration: 7.8, temperature: 92 },
+          scale: { voltage: 6.88, current: 1.9, vibration: 0.79, temperature: 4.75 },
+          noise: { voltage: 3.8, current: 1.05, vibration: 0.34, temperature: 1.9 },
+          faultLabels: ["Belt jam", "High friction", "Drive motor overload"],
+          warningCauses: [
+            "Increased roller friction raising drive torque and motor current draw.",
+            "Belt tracking drift creating mild mechanical vibration along frame.",
+            "Gearbox temperature rising under sustained drag load."
+          ],
+          probableCauses: [
+            "Material snag or roller seizure creating a belt jam and high friction (toward 7.8 mm/s).",
+            "Locked drive torque elevating motor draw (toward 29.4 A) under a 360 V supply sag.",
+            "Gearbox and drive pulley friction heating motor housing toward 92 °C."
+          ],
+          warningActions: [
+            "Inspect idler rollers for drag and verify belt tracking sensor alignment.",
+            "Check gearbox oil sight glass and tension take-up pulley clearance."
+          ],
+          correctiveActions: [
+            "Clear conveyor belt path and replace seized idler rollers or pulley bearings.",
+            "Re-tension conveyor belt, verify tracking alignment, and inspect gearbox oil.",
+            "Test drive VFD overload trip settings and inspect supply feeder voltage."
+          ],
+          preventiveSchedule: [
+            "Verify belt tracking sensors and tension take-up assembly weekly.",
+            "Inspect gearbox breather and roller bearings with thermal imaging monthly."
+          ]
+        }
+      };
+
+      const PARAM_KEYS = ["voltage", "current", "vibration", "temperature"];
+      const PARAM_META = {
+        voltage: { label: "Voltage", unit: "V", decimals: 1, color: "#6a9978" },
+        current: { label: "Current", unit: "A", decimals: 1, color: "#c79344" },
+        vibration: { label: "Vibration", unit: "mm/s", decimals: 2, color: "#7aa6b8" },
+        temperature: { label: "Temperature", unit: "°C", decimals: 1, color: "#b84a45" }
+      };
+
+      const SAMPLE_INTERVAL_MS = 1200;
+      const PIE_REFRESH_MS = 10000;
+      const MAX_HISTORY = 50;
+      const MAX_ALERTS = 30;
+
+      class TinyAutoencoder {
+        constructor() {
+          this.dims = [4, 6, 2, 6, 4];
+          this.weights = [];
+          this.biases = [];
+          this.normalMseMean = 0.05;
+          this.anomalyCutoff = 0.55;
+          this._initParams();
+        }
+
+        _initParams() {
+          this.weights = [];
+          this.biases = [];
+          for (let l = 0; l < this.dims.length - 1; l++) {
+            const rows = this.dims[l + 1];
+            const cols = this.dims[l];
+            const limit = Math.sqrt(6 / (rows + cols));
+            const W = [];
+            const b = new Float64Array(rows);
+            for (let r = 0; r < rows; r++) {
+              const row = new Float64Array(cols);
+              for (let c = 0; c < cols; c++) {
+                row[c] = (Math.random() * 2 - 1) * limit;
+              }
+              W.push(row);
+            }
+            this.weights.push(W);
+            this.biases.push(b);
+          }
+        }
+
+        _forward(input) {
+          const acts = [Float64Array.from(input)];
+          for (let l = 0; l < this.weights.length; l++) {
+            const prev = acts[l];
+            const W = this.weights[l];
+            const b = this.biases[l];
+            const out = new Float64Array(W.length);
+            const isOutput = l === this.weights.length - 1;
+            for (let r = 0; r < W.length; r++) {
+              let sum = b[r];
+              const row = W[r];
+              for (let c = 0; c < prev.length; c++) {
+                sum += row[c] * prev[c];
+              }
+              out[r] = isOutput ? sum : Math.tanh(sum);
+            }
+            acts.push(out);
+          }
+          return acts;
+        }
+
+        trainOnNormalSamples(samples, epochs = 28, lr = 0.035) {
+          for (let ep = 0; ep < epochs; ep++) {
+            for (let s = 0; s < samples.length; s++) {
+              const x = samples[s];
+              const acts = this._forward(x);
+              const L = this.weights.length;
+              const deltas = new Array(L);
+
+              const out = acts[L];
+              const dOut = new Float64Array(out.length);
+              for (let i = 0; i < out.length; i++) {
+                dOut[i] = (out[i] - x[i]) * (2 / out.length);
+              }
+              deltas[L - 1] = dOut;
+
+              for (let l = L - 2; l >= 0; l--) {
+                const nextW = this.weights[l + 1];
+                const nextD = deltas[l + 1];
+                const a = acts[l + 1];
+                const d = new Float64Array(a.length);
+                for (let i = 0; i < a.length; i++) {
+                  let err = 0;
+                  for (let j = 0; j < nextW.length; j++) {
+                    err += nextW[j][i] * nextD[j];
+                  }
+                  d[i] = err * (1 - a[i] * a[i]);
+                }
+                deltas[l] = d;
+              }
+
+              for (let l = 0; l < L; l++) {
+                const W = this.weights[l];
+                const b = this.biases[l];
+                const prev = acts[l];
+                const d = deltas[l];
+                for (let r = 0; r < W.length; r++) {
+                  b[r] -= lr * d[r];
+                  const row = W[r];
+                  for (let c = 0; c < prev.length; c++) {
+                    row[c] -= lr * d[r] * prev[c];
+                  }
+                }
+              }
+            }
+          }
+
+          let mseSum = 0;
+          let maxNormalMse = 0;
+          for (let s = 0; s < samples.length; s++) {
+            const res = this.score(samples[s]);
+            mseSum += res.mse;
+            if (res.mse > maxNormalMse) maxNormalMse = res.mse;
+          }
+          this.normalMseMean = mseSum / samples.length;
+          this.anomalyCutoff = Math.max(0.55, maxNormalMse * 2.2);
+        }
+
+        score(normalizedInput) {
+          const acts = this._forward(normalizedInput);
+          const recon = acts[acts.length - 1];
+          const perFeatureErr = new Array(4);
+          let mse = 0;
+          for (let i = 0; i < 4; i++) {
+            const diff = recon[i] - normalizedInput[i];
+            const sq = diff * diff;
+            perFeatureErr[i] = sq;
+            mse += sq;
+          }
+          mse /= 4;
+          return { mse, perFeatureErr, reconstruction: recon };
+        }
+      }
+
+      function normalizeReading(machine, reading) {
+        return PARAM_KEYS.map((k) => (reading[k] - machine.normal[k]) / machine.scale[k]);
+      }
+
+      function trainAllAutoencoders() {
+        const t0 = performance.now();
+        const models = {};
+        Object.keys(MACHINE_CATALOG).forEach((id) => {
+          const m = MACHINE_CATALOG[id];
+          const ae = new TinyAutoencoder();
+          const normalSamples = [];
+          for (let i = 0; i < 200; i++) {
+            const sample = {};
+            PARAM_KEYS.forEach((k) => {
+              const jitter = ((Math.random() + Math.random()) - 1) * m.noise[k];
+              sample[k] = m.normal[k] + jitter;
+            });
+            normalSamples.push(normalizeReading(m, sample));
+          }
+          ae.trainOnNormalSamples(normalSamples, 28, 0.035);
+          models[id] = ae;
+        });
+        const elapsedMs = Math.round(performance.now() - t0);
+        return { models, elapsedMs };
+      }
+
+      const vmState = {
+        machineId: "EM001",
+        intensityPct: 0,
+        softwareStopped: false,
+        tickCount: 0
+      };
+
+      function getFrequencyMultiplier(pct) {
+        return 1 + (pct / 100) * 9;
+      }
+
+      function getTargetSeverityFromSlider(pct) {
+        if (pct >= 80) return "critical";
+        if (pct >= 40) return "warning";
+        return "normal";
+      }
+
+      const SensorInputLayer = {
+        readFrame() {
+          const m = MACHINE_CATALOG[vmState.machineId];
+          vmState.tickCount += 1;
+
+          if (vmState.softwareStopped) {
+            return {
+              timestamp: new Date(),
+              machineId: m.id,
+              machineName: m.name,
+              stopped: true,
+              voltage: 0,
+              current: 0,
+              vibration: 0,
+              temperature: Math.round((m.normal.temperature * 0.45) * 10) / 10
+            };
+          }
+
+          const pct = vmState.intensityPct;
+          const freqX = getFrequencyMultiplier(pct);
+
+          let severityBlend = 0;
+          if (pct >= 80) {
+            severityBlend = 0.85 + ((pct - 80) / 20) * 0.15;
+          } else if (pct >= 40) {
+            severityBlend = 0.34 + ((pct - 40) / 39) * 0.18;
+          } else {
+            severityBlend = (pct / 40) * 0.08;
+          }
+
+          const phaseStep = vmState.tickCount * (0.45 + freqX * 0.28);
+          const oscAmp = 1 + (freqX - 1) * 0.32;
+
+          const gen = (key, idx, dec) => {
+            const baseCenter = m.normal[key] + (m.fault[key] - m.normal[key]) * severityBlend;
+            const wave = Math.sin(phaseStep + idx * 1.45) * 0.72;
+            const harmonic = Math.cos(phaseStep * 1.6 + idx * 0.8) * 0.28;
+            const jitter = ((Math.random() + Math.random()) - 1) * 0.45;
+            const val = Math.max(0, baseCenter + (wave + harmonic + jitter) * m.noise[key] * oscAmp);
+            const f = Math.pow(10, dec);
+            return Math.round(val * f) / f;
+          };
+
+          return {
+            timestamp: new Date(),
+            machineId: m.id,
+            machineName: m.name,
+            stopped: false,
+            voltage: gen("voltage", 0, 1),
+            current: gen("current", 1, 1),
+            vibration: gen("vibration", 2, 2),
+            temperature: gen("temperature", 3, 1)
+          };
+        }
+      };
+
+      const analysisState = {
+        models: {},
+        trainMs: 0,
+        history: [],
+        ema: null,
+        alerts: [],
+        paramFilter: "all",
+        activeView: "all",
+        lastBand: "normal",
+        killerArmed: false,
+        tickTimer: null,
+        pieAccumulator: [0, 0, 0, 0],
+        pieSamplesCount: 0,
+        pieShares: [25, 25, 25, 25],
+        lastPieUpdateTs: Date.now(),
+        pieLastTimeStr: "--:--:--"
+      };
+
+      function computeSignalProcessing(history, latest) {
+        const alpha = 0.35;
+        if (!analysisState.ema || latest.stopped) {
+          analysisState.ema = {
+            voltage: latest.voltage,
+            current: latest.current,
+            vibration: latest.vibration,
+            temperature: latest.temperature
+          };
+        } else {
+          PARAM_KEYS.forEach((k) => {
+            analysisState.ema[k] = alpha * latest[k] + (1 - alpha) * analysisState.ema[k];
+          });
+        }
+
+        const win = history.slice(-16);
+        const stdDev = (key) => {
+          if (win.length < 2) return 0;
+          const mean = win.reduce((s, r) => s + r[key], 0) / win.length;
+          const variance = win.reduce((s, r) => s + Math.pow(r[key] - mean, 2), 0) / win.length;
+          return Math.sqrt(variance);
+        };
+
+        let dominantFreqHz = 0;
+        if (win.length >= 6 && !latest.stopped) {
+          const N = win.length;
+          const meanVib = win.reduce((s, r) => s + r.vibration, 0) / N;
+          const fs = 1000 / SAMPLE_INTERVAL_MS;
+          let maxMag = -1;
+          let bestK = 1;
+          for (let k = 1; k <= Math.floor(N / 2); k++) {
+            let re = 0;
+            let im = 0;
+            for (let n = 0; n < N; n++) {
+              const angle = (2 * Math.PI * k * n) / N;
+              const x = win[n].vibration - meanVib;
+              re += x * Math.cos(angle);
+              im -= x * Math.sin(angle);
+            }
+            const mag = Math.sqrt(re * re + im * im);
+            if (mag > maxMag) {
+              maxMag = mag;
+              bestK = k;
+            }
+          }
+          dominantFreqHz = (bestK * fs) / N;
+        }
+
+        return {
+          ema: analysisState.ema,
+          vibStd: stdDev("vibration"),
+          curStd: stdDev("current"),
+          dominantFreqHz
+        };
+      }
+
+      function evaluateTelemetry(frame) {
+        const machine = MACHINE_CATALOG[frame.machineId];
+        const ae = analysisState.models[frame.machineId];
+
+        if (frame.stopped) {
+          return {
+            frame,
+            machine,
+            aeScore: { mse: 0, perFeatureErr: [0, 0, 0, 0] },
+            anomalyDetected: false,
+            healthIndex: 0,
+            band: "critical",
+            failureRisk: 0,
+            contributions: PARAM_KEYS.map((k) => ({
+              key: k,
+              label: PARAM_META[k].label,
+              unit: PARAM_META[k].unit,
+              decimals: PARAM_META[k].decimals,
+              value: frame[k],
+              normal: machine.normal[k],
+              pctDev: 0,
+              errShare: 25,
+              status: "critical"
+            })),
+            diagHeadline: "Simulated equipment halted via operator-confirmed software stop.",
+            maintHeadline: "Hold restart until pre-start inspection points are cleared.",
+            breaches: [{ tag: "HALT", level: "critical", text: "Simulated machine stopped in System 1; sensor load dropped to zero." }],
+            causes: [{ tag: "INFO", level: "warning", text: "Operator executed software stop from System 2 Killer Switch." }],
+            actions: [{ tag: "STEP 1", level: "critical", text: "Complete physical fault checks before clicking Reset to Default." }],
+            schedules: machine.preventiveSchedule.map((s, i) => ({ tag: `SCHED ${i + 1}`, level: "normal", text: s }))
+          };
+        }
+
+        const normVec = normalizeReading(machine, frame);
+        const aeScore = ae.score(normVec);
+        const anomalyDetected = aeScore.mse > ae.anomalyCutoff;
+
+        const excursionRatios = PARAM_KEYS.map((k) => {
+          const span = Math.abs(machine.fault[k] - machine.normal[k]) || 1;
+          return Math.abs(frame[k] - machine.normal[k]) / span;
+        });
+        const avgExcursion = excursionRatios.reduce((a, b) => a + b, 0) / 4;
+
+        const mseDrop = Math.min(48, Math.round(11 * Math.log1p(Math.max(0, aeScore.mse - ae.normalMseMean))));
+        const excDrop = Math.min(44, Math.round(avgExcursion * 44));
+        let healthIndex = Math.max(8, Math.min(100, 100 - Math.round((mseDrop + excDrop) * 0.92)));
+
+        const sliderMode = getTargetSeverityFromSlider(vmState.intensityPct);
+        if (sliderMode === "warning") {
+          healthIndex = Math.max(62, Math.min(78, healthIndex));
+        } else if (sliderMode === "critical") {
+          healthIndex = Math.min(58, healthIndex);
+        } else {
+          healthIndex = Math.max(82, healthIndex);
+        }
+
+        let band = "normal";
+        if (healthIndex <= 60) band = "critical";
+        else if (healthIndex <= 79) band = "warning";
+
+        const failureRisk = Math.min(99, Math.max(2, Math.round((100 - healthIndex) * 0.95)));
+
+        const totalErr = aeScore.perFeatureErr.reduce((a, b) => a + b, 0) || 1;
+        const contributions = PARAM_KEYS.map((k, idx) => {
+          const val = frame[k];
+          const base = machine.normal[k];
+          const pctDev = ((val - base) / base) * 100;
+          const exc = excursionRatios[idx];
+          const errVal = aeScore.perFeatureErr[idx];
+          const errShare = Math.round((errVal / totalErr) * 100);
+          let status = "normal";
+          if (exc >= 0.7 || band === "critical") status = "critical";
+          else if (exc >= 0.25 || band === "warning") status = "warning";
+          return {
+            key: k,
+            label: PARAM_META[k].label,
+            unit: PARAM_META[k].unit,
+            decimals: PARAM_META[k].decimals,
+            value: val,
+            normal: base,
+            pctDev,
+            errVal,
+            errShare,
+            status
+          };
+        }).sort((a, b) => b.errVal - a.errVal);
+
+        const activeAlertsCols = contributions.filter((c) => c.status !== "normal");
+        const breaches = activeAlertsCols.length > 0
+          ? activeAlertsCols.map((c) => {
+              const dir = c.pctDev >= 0 ? "+" : "";
+              return {
+                tag: c.label.slice(0, 4).toUpperCase(),
+                level: c.status,
+                text: `${c.label} at ${c.value.toFixed(c.decimals)} ${c.unit} vs ${c.normal} ${c.unit} normal (${dir}${c.pctDev.toFixed(1)}%)`
+              };
+            })
+          : [{ tag: "PASS", level: "normal", text: "All 4 channels (Voltage, Current, Vibration, Temperature) are within normal bounds." }];
+
+        let causes;
+        let actions;
+        let diagHeadline;
+        let maintHeadline;
+
+        if (band === "critical") {
+          diagHeadline = `Critical anomaly detected on ${machine.name} (${machine.id}): ${machine.faultLabels.join(", ")}.`;
+          maintHeadline = `Immediate corrective maintenance advised — health at ${healthIndex}% (Critical).`;
+          causes = machine.probableCauses.map((t, i) => ({ tag: `CAUSE ${i + 1}`, level: "critical", text: t }));
+          actions = machine.correctiveActions.map((t, i) => ({ tag: `ACTION ${i + 1}`, level: "critical", text: t }));
+        } else if (band === "warning") {
+          diagHeadline = `Warning trend detected on ${machine.name} (${machine.id}): elevated operating drift across sensors.`;
+          maintHeadline = `Schedule proactive inspection — health at ${healthIndex}% (Warning).`;
+          causes = machine.warningCauses.map((t, i) => ({ tag: `DRIFT ${i + 1}`, level: "warning", text: t }));
+          actions = machine.warningActions.map((t, i) => ({ tag: `CHECK ${i + 1}`, level: "warning", text: t }));
+        } else {
+          diagHeadline = `${machine.name} (${machine.id}) is operating within normal autoencoder reconstruction limits.`;
+          maintHeadline = "Healthy operating state — continue routine preventive schedule.";
+          causes = [{ tag: "NORMAL", level: "normal", text: "Autoencoder reconstruction error (MSE) remains below the anomaly threshold." }];
+          actions = [{ tag: "OK", level: "normal", text: `No corrective intervention needed for ${machine.name} (${machine.id}).` }];
+        }
+
+        const schedules = machine.preventiveSchedule.map((s, i) => ({
+          tag: `PM ${i + 1}`,
+          level: "normal",
+          text: s
+        }));
+
+        return {
+          frame,
+          machine,
+          aeScore,
+          anomalyDetected,
+          healthIndex,
+          band,
+          failureRisk,
+          contributions,
+          diagHeadline,
+          maintHeadline,
+          breaches,
+          causes,
+          actions,
+          schedules
+        };
+      }
+
+      function pushAlert(severity, message, detail, paramKey = "all") {
+        const timeStr = new Date().toLocaleTimeString([], { hour12: false });
+        analysisState.alerts.unshift({ severity, message, detail, paramKey, timeStr });
+        if (analysisState.alerts.length > MAX_ALERTS) {
+          analysisState.alerts.pop();
+        }
+      }
+
+      let trendChart = null;
+      let donutChart = null;
+
+      function refreshPieDataIfDue(force = false) {
+        const now = Date.now();
+        const elapsed = now - analysisState.lastPieUpdateTs;
+        if (!force && elapsed < PIE_REFRESH_MS) {
+          return false;
+        }
+        const sum = analysisState.pieAccumulator.reduce((a, b) => a + b, 0);
+        if (sum > 0.000001) {
+          analysisState.pieShares = analysisState.pieAccumulator.map((v) => Math.round((v / sum) * 100));
+        } else {
+          analysisState.pieShares = [25, 25, 25, 25];
+        }
+        analysisState.pieAccumulator = [0, 0, 0, 0];
+        analysisState.pieSamplesCount = 0;
+        analysisState.lastPieUpdateTs = now;
+        analysisState.pieLastTimeStr = new Date(now).toLocaleTimeString([], { hour12: false });
+        return true;
+      }
+
+      function drawFallbackTrend(canvas, seriesList, ySuffix) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(320, Math.floor(rect.width));
+        canvas.height = Math.max(200, Math.floor(rect.height));
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#101513";
+        ctx.fillRect(0, 0, w, h);
+
+        const pad = { l: 50, r: 16, t: 22, b: 24 };
+        const plotW = w - pad.l - pad.r;
+        const plotH = h - pad.t - pad.b;
+
+        let allVals = [];
+        seriesList.forEach((s) => { if (!s.hidden) allVals = allVals.concat(s.data); });
+        if (allVals.length === 0) return;
+        let minV = Math.min(...allVals);
+        let maxV = Math.max(...allVals);
+        if (Math.abs(maxV - minV) < 5) { minV -= 10; maxV += 10; }
+        const span = maxV - minV;
+
+        ctx.strokeStyle = "#222c27";
+        ctx.lineWidth = 1;
+        ctx.font = "10px JetBrains Mono, monospace";
+        ctx.fillStyle = "#73827a";
+        for (let g = 0; g <= 4; g++) {
+          const gy = pad.t + (plotH * g) / 4;
+          const gv = maxV - (span * g) / 4;
+          ctx.beginPath();
+          ctx.moveTo(pad.l, gy);
+          ctx.lineTo(w - pad.r, gy);
+          ctx.stroke();
+          ctx.fillText(gv.toFixed(0) + ySuffix, 4, gy + 3);
+        }
+
+        seriesList.forEach((s) => {
+          if (s.hidden || s.data.length === 0) return;
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          s.data.forEach((v, i) => {
+            const px = pad.l + (s.data.length === 1 ? plotW / 2 : (i / (s.data.length - 1)) * plotW);
+            const py = pad.t + ((maxV - v) / span) * plotH;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        });
+      }
+
+      function drawFallbackPie(canvas, shares) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(240, Math.floor(rect.width));
+        canvas.height = Math.max(195, Math.floor(rect.height));
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2 - 14;
+        const radius = Math.min(w, h) * 0.34;
+        const colors = PARAM_KEYS.map((k) => PARAM_META[k].color);
+        const total = shares.reduce((a, b) => a + b, 0) || 100;
+        let angle = -Math.PI / 2;
+
+        shares.forEach((val, idx) => {
+          const slice = (val / total) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, angle, angle + slice);
+          ctx.closePath();
+          ctx.fillStyle = colors[idx];
+          ctx.fill();
+          ctx.strokeStyle = "#18201d";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          angle += slice;
+        });
+
+        ctx.font = "10px JetBrains Mono, monospace";
+        const legendY = h - 14;
+        const stepX = w / 4;
+        PARAM_KEYS.forEach((k, idx) => {
+          ctx.fillStyle = colors[idx];
+          ctx.fillRect(idx * stepX + 6, legendY - 8, 8, 8);
+          ctx.fillStyle = "#a4b2aa";
+          ctx.fillText(`${PARAM_META[k].label.slice(0, 4)} ${shares[idx]}%`, idx * stepX + 18, legendY);
+        });
+      }
+
+      function initCharts() {
+        if (typeof window.Chart === "undefined") return;
+
+        const trendCtx = document.getElementById("trendChartCanvas").getContext("2d");
+        trendChart = new Chart(trendCtx, {
+          type: "line",
+          data: {
+            labels: [],
+            datasets: PARAM_KEYS.map((k) => ({
+              label: `${PARAM_META[k].label} (Excursion %)`,
+              data: [],
+              borderColor: PARAM_META[k].color,
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.22
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { labels: { color: "#a4b2aa", font: { family: "JetBrains Mono", size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const key = PARAM_KEYS[ctx.datasetIndex];
+                    const hItem = analysisState.history[ctx.dataIndex];
+                    const rawVal = hItem ? `${hItem[key].toFixed(PARAM_META[key].decimals)} ${PARAM_META[key].unit}` : "";
+                    return `${PARAM_META[key].label}: ${rawVal} (${ctx.parsed.y.toFixed(1)}${analysisState.paramFilter === "all" ? "% excursion" : " " + PARAM_META[key].unit})`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: "#73827a", maxTicksLimit: 8, font: { family: "JetBrains Mono", size: 10 } }, grid: { color: "#222c27" } },
+              y: {
+                ticks: { color: "#73827a", font: { family: "JetBrains Mono", size: 10 }, callback: (v) => v + "%" },
+                grid: { color: "#222c27" }
+              }
+            }
+          }
+        });
+
+        const donutCtx = document.getElementById("donutChartCanvas").getContext("2d");
+        donutChart = new Chart(donutCtx, {
+          type: "pie",
+          data: {
+            labels: ["Voltage (25%)", "Current (25%)", "Vibration (25%)", "Temperature (25%)"],
+            datasets: [{
+              data: [25, 25, 25, 25],
+              backgroundColor: PARAM_KEYS.map((k) => PARAM_META[k].color),
+              borderColor: "#18201d",
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {
+              legend: { position: "bottom", labels: { color: "#a4b2aa", font: { family: "JetBrains Mono", size: 10.5 }, boxWidth: 11 } }
+            }
+          }
+        });
+      }
+
+      function updateCharts(evalResult, pieUpdated) {
+        const m = evalResult.machine;
+        const labels = analysisState.history.map((h) => h.timeLabel);
+        const filter = analysisState.paramFilter;
+
+        const subtitleEl = document.getElementById("trendSubtitle");
+        if (filter === "all") {
+          subtitleEl.textContent = "All 4 channels moving together (% of fault excursion across Voltage, Current, Vibration, Temperature)";
+        } else {
+          subtitleEl.textContent = `Filtered to ${PARAM_META[filter].label} in real units (${PARAM_META[filter].unit})`;
+        }
+
+        const seriesList = PARAM_KEYS.map((k) => {
+          const isVisible = filter === "all" || filter === k;
+          let data;
+          if (filter === k) {
+            data = analysisState.history.map((h) => h[k]);
+          } else {
+            const span = Math.abs(m.fault[k] - m.normal[k]) || 1;
+            data = analysisState.history.map((h) => Math.round(((h[k] - m.normal[k]) / span) * 1000) / 10);
+          }
+          return {
+            key: k,
+            label: filter === k ? `${PARAM_META[k].label} (${PARAM_META[k].unit})` : `${PARAM_META[k].label} (Excursion %)`,
+            data,
+            color: PARAM_META[k].color,
+            hidden: !isVisible
+          };
+        });
+
+        if (trendChart && donutChart) {
+          trendChart.data.labels = labels;
+          seriesList.forEach((s, idx) => {
+            trendChart.data.datasets[idx].label = s.label;
+            trendChart.data.datasets[idx].data = s.data;
+            trendChart.setDatasetVisibility(idx, !s.hidden);
+          });
+          trendChart.options.scales.y.ticks.callback = (v) =>
+            filter === "all" ? `${v}%` : `${v} ${PARAM_META[filter].unit}`;
+          trendChart.update("none");
+
+          if (pieUpdated) {
+            donutChart.data.labels = PARAM_KEYS.map((k, idx) => `${PARAM_META[k].label} (${analysisState.pieShares[idx]}%)`);
+            donutChart.data.datasets[0].data = analysisState.pieShares;
+            donutChart.update("none");
+          }
+        } else {
+          drawFallbackTrend(
+            document.getElementById("trendChartCanvas"),
+            seriesList,
+            filter === "all" ? "%" : ` ${PARAM_META[filter].unit}`
+          );
+          if (pieUpdated) {
+            drawFallbackPie(document.getElementById("donutChartCanvas"), analysisState.pieShares);
+          }
+        }
+
+        const secsRemaining = Math.max(0, Math.ceil((PIE_REFRESH_MS - (Date.now() - analysisState.lastPieUpdateTs)) / 1000));
+        document.getElementById("pieUpdateMeta").textContent =
+          `Refreshes every 10s · Last: ${analysisState.pieLastTimeStr} · Next in ${secsRemaining}s`;
+      }
+
+      let latestEvaluation = null;
+      let latestSignalProc = null;
+
+      function applyStatusClass(el, status) {
+        el.classList.remove("is-warning", "is-critical");
+        if (status === "warning") el.classList.add("is-warning");
+        if (status === "critical") el.classList.add("is-critical");
+      }
+
+      function renderPointList(listEl, items) {
+        listEl.innerHTML = items.map((item) => `
+          <li>
+            <span class="point-marker is-${item.level}">${item.tag}</span>
+            <span>${item.text}</span>
+          </li>
+        `).join("");
+      }
+
+      function applyActiveView() {
+        const view = analysisState.activeView;
+        document.querySelectorAll(".module-section").forEach((sec) => {
+          const mod = sec.dataset.module;
+          const visible = view === "all" || view === mod;
+          sec.classList.toggle("is-hidden-view", !visible);
+        });
+        document.querySelectorAll(".sidebar-nav .nav-btn").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.view === view);
+        });
+        if (latestEvaluation) {
+          updateCharts(latestEvaluation, true);
+        }
+      }
+
+      function renderAll(evalResult, sp, pieUpdated) {
+        latestEvaluation = evalResult;
+        latestSignalProc = sp;
+        const { frame, machine, aeScore, anomalyDetected, healthIndex, band, failureRisk, contributions } = evalResult;
+        const ae = analysisState.models[machine.id];
+        const filter = analysisState.paramFilter;
+
+        const vmBadge = document.getElementById("vmStateBadge");
+        vmBadge.classList.remove("is-warning", "is-critical", "is-stopped");
+        if (frame.stopped) {
+          vmBadge.textContent = "SOFTWARE STOP";
+          vmBadge.classList.add("is-stopped");
+        } else if (band === "critical") {
+          vmBadge.textContent = "CRITICAL";
+          vmBadge.classList.add("is-critical");
+        } else if (band === "warning") {
+          vmBadge.textContent = "WARNING";
+          vmBadge.classList.add("is-warning");
+        } else {
+          vmBadge.textContent = "NORMAL";
+        }
+        document.getElementById("vmStopNotice").classList.toggle("is-visible", frame.stopped);
+
+        const sliderEl = document.getElementById("intensitySlider");
+        sliderEl.classList.remove("is-warning", "is-critical");
+        if (vmState.intensityPct >= 80) sliderEl.classList.add("is-critical");
+        else if (vmState.intensityPct >= 40) sliderEl.classList.add("is-warning");
+
+        document.querySelectorAll(".machine-btn").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.machine === vmState.machineId);
+        });
+
+        document.getElementById("machineBannerTitle").textContent =
+          `Machine Page: ${machine.name} — Model ${machine.id}`;
+        document.getElementById("machineBannerBaselines").textContent =
+          `Normal: ${machine.normal.voltage} V | ${machine.normal.current} A | ${machine.normal.vibration} mm/s | ${machine.normal.temperature} °C  ·  Fault Ref: ${machine.fault.voltage} V | ${machine.fault.current} A | ${machine.fault.vibration} mm/s | ${machine.fault.temperature} °C`;
+
+        document.getElementById("streamStatusPill").textContent = frame.stopped
+          ? "INPUT LAYER: SOFTWARE STOP (SIMULATION)"
+          : `INPUT LAYER: SIMULATED (1.2s) · ${machine.id}`;
+
+        const contribMap = {};
+        contributions.forEach((c) => { contribMap[c.key] = c; });
+
+        const quadGrid = document.getElementById("kpiQuadGrid");
+        quadGrid.classList.toggle("is-single-param", filter !== "all");
+
+        PARAM_KEYS.forEach((k) => {
+          const meta = PARAM_META[k];
+          const c = contribMap[k];
+          const card = document.getElementById(`kpi-${k}`);
+          const chip = document.getElementById(`chip-${k}`);
+          applyStatusClass(card, c.status);
+          applyStatusClass(chip, c.status);
+          card.classList.toggle("is-hidden-param", filter !== "all" && filter !== k);
+          chip.textContent = frame.stopped ? "STOPPED" : c.status.toUpperCase();
+          document.getElementById(`val-${k}`).textContent = `${frame[k].toFixed(meta.decimals)} ${meta.unit}`;
+          document.getElementById(`sub-${k}`).textContent =
+            `Normal: ${machine.normal[k]} ${meta.unit} · EMA: ${sp.ema[k].toFixed(meta.decimals)} ${meta.unit}`;
+        });
+
+        const healthCard = document.getElementById("kpi-health-card");
+        const healthChip = document.getElementById("healthLevelChip");
+        applyStatusClass(healthCard, band);
+        applyStatusClass(healthChip, band);
+        healthChip.textContent = frame.stopped ? "HALTED (STOP)" : band.toUpperCase();
+        document.getElementById("healthIndexVal").textContent = frame.stopped ? "0% (HALTED)" : `${healthIndex}%`;
+        const topDriver = contributions[0];
+        document.getElementById("healthRiskSummary").textContent = frame.stopped
+          ? "Simulated machine halted by operator software stop."
+          : `Estimated Failure Risk: ${failureRisk}% · Primary driver: ${topDriver.label} (${topDriver.pctDev >= 0 ? "+" : ""}${topDriver.pctDev.toFixed(1)}%)`;
+
+        document.getElementById("band-normal").className = "band-tag" + (!frame.stopped && band === "normal" ? " is-active-normal" : "");
+        document.getElementById("band-warning").className = "band-tag" + (!frame.stopped && band === "warning" ? " is-active-warning" : "");
+        document.getElementById("band-critical").className = "band-tag" + ((frame.stopped || band === "critical") ? " is-active-critical" : "");
+
+        const aeCard = document.getElementById("kpi-ae-card");
+        const aeChip = document.getElementById("aeVerdictChip");
+        const aeStatus = frame.stopped ? "critical" : anomalyDetected ? "critical" : band === "warning" ? "warning" : "normal";
+        applyStatusClass(aeCard, aeStatus);
+        applyStatusClass(aeChip, aeStatus);
+        aeChip.textContent = frame.stopped ? "HALTED" : anomalyDetected ? "ANOMALY DETECTED" : band === "warning" ? "DRIFT WARNING" : "NORMAL PATTERN";
+        document.getElementById("aeMseVal").textContent = `${aeScore.mse.toFixed(3)} MSE`;
+        document.getElementById("aeThresholdSub").textContent =
+          `Normal mean MSE: ${ae.normalMseMean.toFixed(3)} · Anomaly cutoff: ${ae.anomalyCutoff.toFixed(3)}`;
+        document.getElementById("spSummaryLine").textContent =
+          `Signal Processing — Vib σ: ${sp.vibStd.toFixed(2)} mm/s · Dominant Freq: ${sp.dominantFreqHz.toFixed(2)} Hz`;
+
+        const killerBanner = document.getElementById("killerSwitchBanner");
+        const showKiller = !frame.stopped && healthIndex <= 60;
+        killerBanner.classList.toggle("is-visible", showKiller);
+        if (!showKiller) analysisState.killerArmed = false;
+        document.getElementById("killerArmBtn").style.display = analysisState.killerArmed ? "none" : "inline-flex";
+        document.getElementById("killerConfirmBtn").style.display = analysisState.killerArmed ? "inline-flex" : "none";
+        document.getElementById("killerCancelBtn").style.display = analysisState.killerArmed ? "inline-flex" : "none";
+
+        document.getElementById("spFilterVA").textContent = `${sp.ema.voltage.toFixed(1)} V / ${sp.ema.current.toFixed(1)} A`;
+        document.getElementById("spFilterVT").textContent = `${sp.ema.vibration.toFixed(2)} mm/s / ${sp.ema.temperature.toFixed(1)} °C`;
+        document.getElementById("spStdDev").textContent = `${sp.vibStd.toFixed(2)} mm/s · ${sp.curStd.toFixed(2)} A`;
+        document.getElementById("spFreqPeak").textContent = `${sp.dominantFreqHz.toFixed(2)} Hz (DFT)`;
+
+        const diagChip = document.getElementById("diagStatusChip");
+        applyStatusClass(diagChip, frame.stopped ? "critical" : band);
+        diagChip.textContent = frame.stopped ? "STOPPED" : band.toUpperCase();
+        document.getElementById("maintMachineTag").textContent = `${machine.id} · ${machine.name}`;
+
+        const diagLine = document.getElementById("diagHeadline");
+        applyStatusClass(diagLine, frame.stopped ? "critical" : band);
+        diagLine.textContent = evalResult.diagHeadline;
+
+        const maintLine = document.getElementById("maintHeadline");
+        applyStatusClass(maintLine, frame.stopped ? "critical" : band);
+        maintLine.textContent = evalResult.maintHeadline;
+
+        renderPointList(document.getElementById("diagBreachesList"), evalResult.breaches);
+        renderPointList(document.getElementById("diagCausesList"), evalResult.causes);
+        renderPointList(document.getElementById("maintActionsList"), evalResult.actions);
+        renderPointList(document.getElementById("maintScheduleList"), evalResult.schedules);
+
+        document.getElementById("rankedTableBody").innerHTML = contributions.map((c, idx) => {
+          const sign = c.pctDev >= 0 ? "+" : "";
+          const badgeCls = c.status === "critical" ? "is-critical" : c.status === "warning" ? "is-warning" : "";
+          const hiddenCls = (filter !== "all" && filter !== c.key) ? "is-hidden-row" : "";
+          return `
+            <tr class="${hiddenCls}">
+              <td class="mono">#${idx + 1}</td>
+              <td>${c.label}</td>
+              <td class="mono">${frame[c.key].toFixed(c.decimals)} ${c.unit}</td>
+              <td class="mono">${c.normal} ${c.unit}</td>
+              <td class="mono">${sign}${c.pctDev.toFixed(1)}% (${c.errShare}% AE)</td>
+              <td><span class="status-chip ${badgeCls}">${frame.stopped ? "STOPPED" : c.status.toUpperCase()}</span></td>
+            </tr>
+          `;
+        }).join("");
+
+        const filteredAlerts = filter === "all"
+          ? analysisState.alerts
+          : analysisState.alerts.filter((a) => a.paramKey === filter || a.paramKey === "all");
+        document.getElementById("alertsCountLabel").textContent = filter === "all"
+          ? `${filteredAlerts.length} alerts`
+          : `${filteredAlerts.length} alerts (${PARAM_META[filter].label})`;
+        document.getElementById("alertsListContainer").innerHTML = filteredAlerts.length === 0
+          ? `<div class="alert-item is-normal"><div><div class="alert-msg">No active alerts recorded.</div><div class="alert-meta">Monitoring simulated stream</div></div></div>`
+          : filteredAlerts.map((a) => `
+              <div class="alert-item is-${a.severity}">
+                <div>
+                  <div class="alert-msg">${a.message}</div>
+                  <div class="alert-meta">${a.timeStr} · ${a.detail}</div>
+                </div>
+                <span class="status-chip is-${a.severity === "normal" ? "" : a.severity}">${a.severity.toUpperCase()}</span>
+              </div>
+            `).join("");
+
+        document.getElementById("historyCountLabel").textContent = `History: ${analysisState.history.length} / ${MAX_HISTORY} pts`;
+        updateCharts(evalResult, pieUpdated);
+      }
+
+      function buildSimplePdfFallback(lines) {
+        const clean = (s) => {
+          let out = "";
+          const str = String(s);
+          for (let i = 0; i < str.length; i++) {
+            const code = str.charCodeAt(i);
+            const ch = (code >= 32 && code <= 126) ? str[i] : " ";
+            if (ch === "\\" || ch === "(" || ch === ")") {
+              out += "\\" + ch;
+            } else {
+              out += ch;
+            }
+          }
+          return out;
+        };
+        let stream = "BT\n/F1 10 Tf\n40 770 Td\n14 TL\n";
+        lines.slice(0, 50).forEach((line, idx) => {
+          stream += (idx === 0 ? "" : "T* ") + "(" + clean(line) + ") Tj\n";
+        });
+        stream += "ET";
+        const objs = [
+          "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+          "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+          "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n",
+          "4 0 obj << /Length " + stream.length + " >> stream\n" + stream + "\nendstream endobj\n",
+          "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n"
+        ];
+        let pdf = "%PDF-1.4\n";
+        const offsets = [0];
+        objs.forEach((o) => { offsets.push(pdf.length); pdf += o; });
+        const xrefStart = pdf.length;
+        pdf += "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n";
+        for (let i = 1; i <= objs.length; i++) {
+          pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+        }
+        pdf += "trailer << /Size " + (objs.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefStart + "\n%%EOF";
+        return new Blob([pdf], { type: "application/pdf" });
+      }
+
+      function downloadDiagnosticPdf() {
+        if (!latestEvaluation || !latestSignalProc) return;
+        const { frame, machine, aeScore, healthIndex, band, failureRisk, breaches, causes, actions } = latestEvaluation;
+        const filename = `edgepulse-diagnostic-${machine.id.toLowerCase()}.pdf`;
+
+        const breachTexts = breaches.map((b) => `- [${b.tag}] ${b.text}`);
+        const causeTexts = causes.map((c) => `* [${c.tag}] ${c.text}`);
+        const actionTexts = actions.map((a) => `- [${a.tag}] ${a.text}`);
+
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ unit: "pt", format: "a4" });
+          const margin = 42;
+          const maxW = 510;
+          let y = 46;
+
+          const writeHeading = (text) => {
+            if (y > 760) { doc.addPage(); y = 46; }
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(11);
+            doc.text(text, margin, y);
+            y += 16;
+          };
+
+          const writeLines = (items) => {
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9.5);
+            items.forEach((item) => {
+              const wrapped = doc.splitTextToSize(item, maxW);
+              if (y + wrapped.length * 13 > 780) { doc.addPage(); y = 46; }
+              doc.text(wrapped, margin, y);
+              y += wrapped.length * 13 + 3;
+            });
+            y += 6;
+          };
+
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(14);
+          doc.text("EDGEPULSE — AI-Assisted Predictive Maintenance Report", margin, y);
+          y += 18;
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(9);
+          doc.text(`Generated: ${new Date().toLocaleString()} | Source: Simulated Industrial Telemetry (System 1)`, margin, y);
+          y += 20;
+
+          writeHeading(`1. Equipment & Health Summary — ${machine.name} (${machine.id})`);
+          writeLines([
+            `Operating Mode: ${frame.stopped ? "Software Stop Active in Simulation" : `${band.toUpperCase()} (${getFrequencyMultiplier(vmState.intensityPct).toFixed(1)}x / ${vmState.intensityPct}% Intensity)`}`,
+            `Equipment Health Index: ${frame.stopped ? "0% (HALTED)" : healthIndex + "%"} | Status Band: ${band.toUpperCase()} | Estimated Failure Risk: ${failureRisk}%`,
+            `Autoencoder Reconstruction Error: ${aeScore.mse.toFixed(4)} MSE`
+          ]);
+
+          writeHeading("2. Live Telemetry & Signal Processing");
+          writeLines([
+            `Voltage: ${frame.voltage.toFixed(1)} V (Normal ${machine.normal.voltage} V) | Current: ${frame.current.toFixed(1)} A (Normal ${machine.normal.current} A)`,
+            `Vibration: ${frame.vibration.toFixed(2)} mm/s (Normal ${machine.normal.vibration} mm/s) | Temperature: ${frame.temperature.toFixed(1)} C (Normal ${machine.normal.temperature} C)`,
+            `Signal Processing: EMA Vib ${latestSignalProc.ema.vibration.toFixed(2)} mm/s | Rolling Vib Std Dev ${latestSignalProc.vibStd.toFixed(2)} | DFT Dominant Freq ${latestSignalProc.dominantFreqHz.toFixed(2)} Hz`
+          ]);
+
+          writeHeading("3. AI Diagnosis — Breached Limits & Probable Causes");
+          writeLines(breachTexts);
+          writeLines(causeTexts);
+
+          writeHeading("4. Maintenance Assistant — Recommended Corrective Actions");
+          writeLines(actionTexts);
+
+          writeHeading("5. Decision-Support Disclaimer");
+          writeLines([
+            "AI-assisted diagnostic insights and failure risk estimates are generated from statistical sensor deviations and are intended as decision-support recommendations, not guaranteed engineering conclusions."
+          ]);
+
+          doc.save(filename);
+          return;
+        }
+
+        const lines = [
+          "EDGEPULSE - AI-Assisted Predictive Maintenance Diagnostic Report",
+          `Generated: ${new Date().toISOString()}`,
+          `Machine: ${machine.name} (${machine.id}) | Health: ${healthIndex}% (${band.toUpperCase()}) | Risk: ${failureRisk}%`,
+          `Telemetry: V=${frame.voltage}V, I=${frame.current}A, Vib=${frame.vibration}mm/s, Temp=${frame.temperature}C`,
+          `Autoencoder MSE: ${aeScore.mse.toFixed(4)}`,
+          "Breaches & Diagnosis:",
+          ...breachTexts,
+          ...causeTexts,
+          "Maintenance Recommendations:",
+          ...actionTexts,
+          "Disclaimer: AI-assisted diagnostic insights and failure risk estimates are generated from",
+          "statistical sensor deviations and are intended as decision-support recommendations,",
+          "not guaranteed engineering conclusions."
+        ];
+        const blob = buildSimplePdfFallback(lines);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+
+      function stepTelemetry(forcePie = false) {
+        const frame = SensorInputLayer.readFrame();
+        const timeLabel = frame.timestamp.toLocaleTimeString([], { hour12: false });
+        const sp = computeSignalProcessing(analysisState.history, frame);
+        const evalResult = evaluateTelemetry(frame);
+
+        analysisState.history.push({ ...frame, timeLabel });
+        if (analysisState.history.length > MAX_HISTORY) {
+          analysisState.history.shift();
+        }
+
+        for (let i = 0; i < 4; i++) {
+          analysisState.pieAccumulator[i] += evalResult.aeScore.perFeatureErr[i];
+        }
+        analysisState.pieSamplesCount += 1;
+        const pieUpdated = refreshPieDataIfDue(forcePie);
+
+        if (!frame.stopped && evalResult.band !== analysisState.lastBand) {
+          const topParam = evalResult.contributions[0].key;
+          if (evalResult.band === "critical") {
+            pushAlert("critical", `${evalResult.machine.name} entered CRITICAL mode (${evalResult.healthIndex}% health)`, `Intensity ${vmState.intensityPct}% · ${evalResult.machine.faultLabels.join(", ")}`, topParam);
+          } else if (evalResult.band === "warning") {
+            pushAlert("warning", `${evalResult.machine.name} entered WARNING mode (${evalResult.healthIndex}% health)`, `Intensity ${vmState.intensityPct}% · MSE ${evalResult.aeScore.mse.toFixed(3)}`, topParam);
+          } else {
+            pushAlert("normal", `${evalResult.machine.name} returned to NORMAL mode (${evalResult.healthIndex}% health)`, `MSE ${evalResult.aeScore.mse.toFixed(3)}`, "all");
+          }
+          analysisState.lastBand = evalResult.band;
+        }
+
+        SupabaseSync.persistStep(evalResult, sp);
+        renderAll(evalResult, sp, pieUpdated);
+      }
+
+      function restartStream(forcePie = false) {
+        if (analysisState.tickTimer !== null) {
+          clearInterval(analysisState.tickTimer);
+        }
+        stepTelemetry(forcePie);
+        analysisState.tickTimer = setInterval(() => stepTelemetry(false), SAMPLE_INTERVAL_MS);
+      }
+
+      function switchMachine(machineId) {
+        if (!MACHINE_CATALOG[machineId]) return;
+        vmState.machineId = machineId;
+        vmState.softwareStopped = false;
+        vmState.tickCount = 0;
+        analysisState.history = [];
+        analysisState.ema = null;
+        analysisState.lastBand = "normal";
+        analysisState.killerArmed = false;
+        analysisState.pieAccumulator = [0, 0, 0, 0];
+        pushAlert("normal", `Switched page to ${MACHINE_CATALOG[machineId].name} (${machineId})`, "Live telemetry & history initialized for selected machine");
+        restartStream(true);
+      }
+
+      function init() {
+        SupabaseSync.init();
+        const trained = trainAllAutoencoders();
+        analysisState.models = trained.models;
+        analysisState.trainMs = trained.elapsedMs;
+        document.getElementById("aeStatusBadge").textContent =
+          `Trained in ${trained.elapsedMs} ms (200 normal samples/asset)`;
+
+        initCharts();
+        pushAlert("normal", "EDGEPULSE analysis platform initialized", `Autoencoders trained in ${trained.elapsedMs} ms on simulated normal data`);
+
+        document.querySelectorAll(".sidebar-nav .nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            analysisState.activeView = btn.dataset.view;
+            applyActiveView();
+          });
+        });
+
+        document.querySelectorAll(".machine-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            switchMachine(btn.dataset.machine);
+          });
+        });
+
+        const slider = document.getElementById("intensitySlider");
+        const updateSliderLabel = (pct) => {
+          const fx = getFrequencyMultiplier(pct);
+          const tag = pct >= 80 ? "CRITICAL" : pct >= 40 ? "WARNING" : "NORMAL";
+          document.getElementById("intensityValueLabel").textContent = `${fx.toFixed(1)}x (${pct}% · ${tag})`;
+        };
+        updateSliderLabel(vmState.intensityPct);
+
+        slider.addEventListener("input", (e) => {
+          vmState.intensityPct = parseInt(e.target.value, 10);
+          updateSliderLabel(vmState.intensityPct);
+          restartStream(false);
+        });
+
+        document.getElementById("resetVmBtn").addEventListener("click", () => {
+          vmState.machineId = "EM001";
+          vmState.intensityPct = 0;
+          vmState.softwareStopped = false;
+          vmState.tickCount = 0;
+          analysisState.history = [];
+          analysisState.ema = null;
+          analysisState.lastBand = "normal";
+          analysisState.killerArmed = false;
+          analysisState.pieAccumulator = [0, 0, 0, 0];
+          slider.value = "0";
+          updateSliderLabel(0);
+          pushAlert("normal", "System 1 reset to default parameters", "Electric Motor (EM001) at 1.0x (0% · NORMAL)");
+          restartStream(true);
+        });
+
+        document.getElementById("killerArmBtn").addEventListener("click", () => {
+          analysisState.killerArmed = true;
+          renderAll(latestEvaluation, latestSignalProc, false);
+        });
+        document.getElementById("killerCancelBtn").addEventListener("click", () => {
+          analysisState.killerArmed = false;
+          renderAll(latestEvaluation, latestSignalProc, false);
+        });
+        document.getElementById("killerConfirmBtn").addEventListener("click", () => {
+          vmState.softwareStopped = true;
+          analysisState.killerArmed = false;
+          const m = MACHINE_CATALOG[vmState.machineId];
+          pushAlert("critical", `Operator confirmed software stop in simulation (${m.id})`, "System 1 virtual machine halted");
+          restartStream(true);
+        });
+
+        document.querySelectorAll("[data-param-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-param-filter]").forEach((b) => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            analysisState.paramFilter = btn.dataset.paramFilter;
+            if (latestEvaluation && latestSignalProc) {
+              renderAll(latestEvaluation, latestSignalProc, false);
+            }
+          });
+        });
+
+        document.getElementById("downloadPdfBtn").addEventListener("click", downloadDiagnosticPdf);
+
+        applyActiveView();
+        restartStream(true);
+      }
+
+      document.addEventListener("DOMContentLoaded", init);
+    })();
+  </script>
+</body>
+</html>
